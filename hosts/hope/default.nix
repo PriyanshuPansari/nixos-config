@@ -11,7 +11,7 @@
 			home-manager.nixosModules.default
 		];
 	home-manager = {
-		users.undead = import ./home.nix;
+		users.undead = import ../../home/profiles/hope.nix;
 		backupFileExtension = "backup";
 		useUserPackages = true;
 	};

@@ -4,7 +4,7 @@
 	home.homeDirectory = "/home/undead";
 
 	imports = [
-		./programs/hyprland/default.nix
+		../modules/desktop/hyprland-hope.nix
 	];
 	nixpkgs.config.allowUnfree = true;
 	programs.home-manager.enable = true;
