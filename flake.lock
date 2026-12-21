@@ -33,11 +33,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1793003572,
-        "narHash": "sha256-SnwRaGwXYkGXK+msQl3OxTLbnAUnuzoIi3mb34wQeQQ=",
+        "lastModified": 1797859176,
+        "narHash": "sha256-BHNzU9ik9Mf9cUuJ5S/OLutwJNWxDmOBEV5MYrMwKFQ=",
         "ref": "refs/heads/main",
-        "rev": "e796affbe6b403a4db862da1beacdab8ddb212c0",
-        "revCount": 1,
+        "rev": "be630b61faf85a97d8fb622e5bb93a2144e268a5",
+        "revCount": 2,
         "type": "git",
         "url": "file:///home/undead/fiction-tracker"
       },
