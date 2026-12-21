@@ -3,11 +3,13 @@
 {
 	# The owner login is an email address; it stays in sops because this repo is public.
 	sops.secrets."consume/owner-login" = { };
+	sops.secrets."consume/tmdb-key" = { };
 	sops.templates."consume.env" = {
 		owner = "consume";
-		restartUnits = [ "consume-web.service" ];
+		restartUnits = [ "consume-web.service" "consume-worker.service" ];
 		content = ''
 			CONSUME_OWNER_LOGIN=${config.sops.placeholder."consume/owner-login"}
+			CONSUME_TMDB_KEY=${config.sops.placeholder."consume/tmdb-key"}
 		'';
 	};
 
