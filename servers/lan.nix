@@ -10,6 +10,6 @@
 	config.my.lan = {
 		subnet = "192.168.1.0/24";
 		router = "192.168.1.1";
-		hope = "192.168.1.20"; # wlp3s0 dc:a2:66:4c:2a:3b
+		hope = "192.168.1.8"; # wlp3s0 dc:a2:66:4c:2a:3b, reserved on the router
 	};
 }
