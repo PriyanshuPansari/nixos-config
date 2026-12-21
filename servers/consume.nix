@@ -13,6 +13,31 @@
 
 	# The CLI client only; it talks to the device port with a token.
 	environment.systemPackages = [
+		# consume-import <source> <path> [flags]: the hub's sandbox cannot read /home or other
+		# apps' state, so stage a copy under /var/lib/consume/import first. SQLite sources are
+		# copied with .backup so a live database is read consistently.
+		(pkgs.writeShellScriptBin "consume-import" ''
+			set -eu
+			if [ "$(id -u)" != 0 ]; then exec /run/wrappers/bin/sudo "$0" "$@"; fi
+			[ $# -ge 2 ] || { echo "usage: consume-import <source> <path> [flags]" >&2; exit 2; }
+			source=$1 src=$(${pkgs.coreutils}/bin/realpath "$2"); shift 2
+			stage=/var/lib/consume/import/$source
+			${pkgs.coreutils}/bin/rm -rf "$stage"
+			${pkgs.coreutils}/bin/install -d -m 0700 -o consume -g consume /var/lib/consume/import "$stage"
+			case "$src" in
+				*.sqlite3|*.sqlite|*.db)
+					dest=$stage/$(${pkgs.coreutils}/bin/basename "$src")
+					${pkgs.sqlite}/bin/sqlite3 "$src" ".backup '$dest'" ;;
+				*)
+					dest=$stage/$(${pkgs.coreutils}/bin/basename "$src")
+					${pkgs.coreutils}/bin/cp -r --no-preserve=mode,ownership "$src" "$dest" ;;
+			esac
+			${pkgs.coreutils}/bin/chown -R consume:consume "$stage"
+			status=0
+			consume-admin import "$source" "$dest" "$@" || status=$?
+			${pkgs.coreutils}/bin/rm -rf "$stage"
+			exit $status
+		'')
 		(pkgs.writeShellScriptBin "consume" ''exec ${config.services.consume.package}/bin/consume "$@"'')
 	];
 
