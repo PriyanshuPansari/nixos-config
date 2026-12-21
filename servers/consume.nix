@@ -48,5 +48,10 @@
 		ownerLogin = "overridden-by-environment-file";
 		baseUrl = "https://${config.my.tailnet}";
 		environmentFile = config.sops.templates."consume.env".path;
+		# consume-mcp at /etc/profiles/per-user/undead/bin/consume-mcp (Claude Code, Codex).
+		mcp.users = [ "undead" ];
+		# Phase 3: `systemctl start consume-import-legacy@paper-server` copies paper-server's
+		# papers, lists and PDFs into the hub (idempotent). Remove after paper-server is retired.
+		legacyImport.paperServer.stateDir = "/var/lib/paper-server";
 	};
 }
