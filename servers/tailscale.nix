@@ -3,6 +3,7 @@
 let
 	# HTTPS port on the tailnet -> loopback app port. :443 is kept for consume.
 	serve = {
+		"443" = 8800; # consume
 		"8444" = 8765; # fiction-tracker
 		"8446" = 8877; # paper-server (until it merges into consume)
 	};

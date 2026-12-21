@@ -12,6 +12,10 @@
       url = github:Mic92/sops-nix;
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    consume = {
+      url = "git+file:///home/undead/consume";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     fiction-tracker = {
       url = "git+file:///home/undead/fiction-tracker";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -34,6 +38,7 @@
 			./configuration.nix
 			./servers
 			attrs.sops-nix.nixosModules.sops
+			attrs.consume.nixosModules.default
 			attrs.fiction-tracker.nixosModules.default
 			attrs.paper-server.nixosModules.default
 			attrs.site-shelf.nixosModules.default

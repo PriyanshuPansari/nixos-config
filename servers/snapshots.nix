@@ -4,6 +4,7 @@
 # corruption and bad migrations, not disk failure. Off-site restic comes later.
 let
 	dbs = {
+		consume = "/var/lib/consume/consume.sqlite3";
 		fiction-tracker = "/var/lib/fiction-tracker/tracker.sqlite3";
 		paper-server = "/var/lib/paper-server/paper-server.sqlite3";
 	};

@@ -7,5 +7,6 @@
 		./alerts.nix
 		./snapshots.nix
 		./apps.nix
+		./consume.nix
 	];
 }
