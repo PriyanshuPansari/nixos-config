@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
 	# The owner login is an email address; it stays in sops because this repo is public.
@@ -62,6 +62,10 @@
 			publicUrl = config.services.fiction-tracker.environment.FICTION_TRACKER_BASE_URL;
 			tokenFile = config.sops.secrets."fiction-tracker/hub-token".path;
 		};
+		# Phase 7 (OPDS): KOReader on the Kobo reads http://<my.lan.hope>:8801/opds over plain HTTP
+		# with an `opds` token (Basic auth). Opens the device port to the Kobo only; the token,
+		# not the IP allow-list, is the control (ARCHITECTURE.md 7.5).
+		device.allowFrom = lib.optional (config.my.lan ? kobo) config.my.lan.kobo;
 		# Phase 5: link Readeck (pull bookmarks, progress, labels, highlights; save captured
 		# articles) with an API token made in Readeck.
 		spokes.readeck = {
