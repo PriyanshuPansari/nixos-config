@@ -53,11 +53,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797940611,
-        "narHash": "sha256-0FJuoRzxMvSerBR4IRnkKyQXRc2/2sBHRg5kr8yoEDQ=",
+        "lastModified": 1797945365,
+        "narHash": "sha256-Gy5EOfeV+pio2WkAvxWvBY2gcxGiUgyd5i5wSikphb4=",
         "ref": "refs/heads/main",
-        "rev": "7db2213174d655ea5bc6364a94ae79fe3d362495",
-        "revCount": 1,
+        "rev": "260f759b613ec114b1b072a81de424657e55b134",
+        "revCount": 2,
         "type": "git",
         "url": "file:///home/undead/gate-lab"
       },
