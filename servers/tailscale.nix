@@ -7,6 +7,7 @@ let
 		"8444" = 8765; # fiction-tracker
 		"8446" = 8877; # paper-server (until it merges into consume)
 		"8447" = 8780; # gate-lab
+		"8443" = 8020; # readeck (consume Phase 5)
 	};
 in
 {

@@ -8,5 +8,6 @@
 		./snapshots.nix
 		./apps.nix
 		./consume.nix
+		./readeck.nix
 	];
 }

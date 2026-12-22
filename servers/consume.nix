@@ -59,5 +59,12 @@
 			publicUrl = config.services.fiction-tracker.environment.FICTION_TRACKER_BASE_URL;
 			tokenFile = config.sops.secrets."fiction-tracker/hub-token".path;
 		};
+		# Phase 5: link Readeck (pull bookmarks, progress, labels, highlights; save captured
+		# articles). Step 2, after creating the API token in Readeck and storing it in sops as
+		# consume/spoke-tokens/readeck: apply ~/phase5-nixos-readeck-token.patch.
+		spokes.readeck = {
+			url = "http://127.0.0.1:8020";
+			publicUrl = "https://${config.my.tailnet}:8443";
+		};
 	};
 }
