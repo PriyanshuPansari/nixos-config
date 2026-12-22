@@ -6,6 +6,7 @@ let
 		"443" = 8800; # consume
 		"8444" = 8765; # fiction-tracker
 		"8446" = 8877; # paper-server (until it merges into consume)
+		"8447" = 8780; # gate-lab
 	};
 in
 {

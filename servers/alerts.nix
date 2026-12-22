@@ -85,6 +85,7 @@ in
 		consume-web.unitConfig.OnFailure = [ "notify@%n.service" ];
 		consume-worker.unitConfig.OnFailure = [ "notify@%n.service" ];
 		fiction-tracker.unitConfig.OnFailure = [ "notify@%n.service" ];
+		gate-lab.unitConfig.OnFailure = [ "notify@%n.service" ];
 		paper-server.unitConfig.OnFailure = [ "notify@%n.service" ];
 		sqlite-snapshot.unitConfig.OnFailure = [ "notify@%n.service" ];
 	};

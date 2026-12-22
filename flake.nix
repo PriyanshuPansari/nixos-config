@@ -20,6 +20,10 @@
       url = "git+file:///home/undead/fiction-tracker";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    gate-lab = {
+      url = "git+file:///home/undead/gate-lab";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     paper-server = {
       url = "git+file:///home/undead/paper-server";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -40,6 +44,7 @@
 			attrs.sops-nix.nixosModules.sops
 			attrs.consume.nixosModules.default
 			attrs.fiction-tracker.nixosModules.default
+			attrs.gate-lab.nixosModules.default
 			attrs.paper-server.nixosModules.default
 			attrs.site-shelf.nixosModules.default
 		];

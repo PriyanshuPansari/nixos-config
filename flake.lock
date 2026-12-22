@@ -46,6 +46,26 @@
         "url": "file:///home/undead/fiction-tracker"
       }
     },
+    "gate-lab": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797940611,
+        "narHash": "sha256-0FJuoRzxMvSerBR4IRnkKyQXRc2/2sBHRg5kr8yoEDQ=",
+        "ref": "refs/heads/main",
+        "rev": "7db2213174d655ea5bc6364a94ae79fe3d362495",
+        "revCount": 1,
+        "type": "git",
+        "url": "file:///home/undead/gate-lab"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/undead/gate-lab"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -326,6 +346,7 @@
       "inputs": {
         "consume": "consume",
         "fiction-tracker": "fiction-tracker",
+        "gate-lab": "gate-lab",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",

@@ -67,10 +67,19 @@ in
 		environment.PAPER_SERVER_MAX_UPLOAD_MB = "200";
 	};
 
+	# State is one JSON file; the server keeps its own daily backups.
+	services.gate-lab = {
+		enable = true;
+		host = "127.0.0.1";
+		openFirewall = false;
+	};
+
 	# Retired: it never held data. Its feed code moves into consume in Phase 4.
 	services.site-shelf.enable = false;
 
 	# Reachable only through tailscale serve on loopback (IPAddressDeny also blocks inbound LAN).
 	systemd.services.fiction-tracker.serviceConfig = sandboxed;
 	systemd.services.paper-server.serviceConfig = sandboxed;
+	# Fetches nothing; sandboxed for server.slice and the same LAN block.
+	systemd.services.gate-lab.serviceConfig = sandboxed;
 }
