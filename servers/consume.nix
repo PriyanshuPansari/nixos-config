@@ -4,6 +4,9 @@
 	# The owner login is an email address; it stays in sops because this repo is public.
 	sops.secrets."consume/owner-login" = { };
 	sops.secrets."consume/tmdb-key" = { };
+	# A Readeck API token (bookmarks:read + bookmarks:write) made in Readeck's UI. The worker
+	# reads it as a systemd credential at start, so restart it when the value changes.
+	sops.secrets."consume/spoke-tokens/readeck".restartUnits = [ "consume-worker.service" ];
 	sops.templates."consume.env" = {
 		owner = "consume";
 		restartUnits = [ "consume-web.service" "consume-worker.service" ];
@@ -60,11 +63,11 @@
 			tokenFile = config.sops.secrets."fiction-tracker/hub-token".path;
 		};
 		# Phase 5: link Readeck (pull bookmarks, progress, labels, highlights; save captured
-		# articles). Step 2, after creating the API token in Readeck and storing it in sops as
-		# consume/spoke-tokens/readeck: apply ~/phase5-nixos-readeck-token.patch.
+		# articles) with an API token made in Readeck.
 		spokes.readeck = {
 			url = "http://127.0.0.1:8020";
 			publicUrl = "https://${config.my.tailnet}:8443";
+			tokenFile = config.sops.secrets."consume/spoke-tokens/readeck".path;
 		};
 	};
 }
