@@ -10,11 +10,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797884217,
-        "narHash": "sha256-+O2vCt9Y4hz1HkMQGMZHEhnZnk6ZgaIV3OXcmWYy8Ro=",
+        "lastModified": 1797963368,
+        "narHash": "sha256-khBPQOh1x3aSyeqi1yIYaPumvBhq5/GWZ1CdzIhRoM8=",
         "ref": "refs/heads/main",
-        "rev": "145de20905036c56eae11fa968a17209ada94968",
-        "revCount": 37,
+        "rev": "1be112f519669199e582abab00ecc5dc39079048",
+        "revCount": 38,
         "type": "git",
         "url": "file:///home/undead/consume"
       },
