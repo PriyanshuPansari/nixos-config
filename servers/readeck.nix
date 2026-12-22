@@ -45,7 +45,8 @@ in
 	systemd.services.readeck.serviceConfig = {
 		Slice = "server.slice";
 		IPAddressDeny = privateRanges;
-		IPAddressAllow = [ "localhost" ] ++ lib.optional (kobo != null) "${kobo}/32";
+		# Its Go resolver queries MagicDNS directly (no nscd), so let DNS through.
+		IPAddressAllow = [ "localhost" "100.100.100.100/32" "fd7a:115c:a1e0::53/128" ] ++ lib.optional (kobo != null) "${kobo}/32";
 	};
 
 	networking.firewall.extraInputRules = lib.mkIf (kobo != null) ''
