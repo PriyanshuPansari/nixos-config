@@ -53,5 +53,11 @@
 		# Phase 3: `systemctl start consume-import-legacy@paper-server` copies paper-server's
 		# papers, lists and PDFs into the hub (idempotent). Remove after paper-server is retired.
 		legacyImport.paperServer.stateDir = "/var/lib/paper-server";
+		# Phase 4: link fiction-tracker (pull its change feed every 5 minutes; deep links).
+		spokes.fiction-tracker = {
+			url = "http://127.0.0.1:${toString config.services.fiction-tracker.port}";
+			publicUrl = config.services.fiction-tracker.environment.FICTION_TRACKER_BASE_URL;
+			tokenFile = config.sops.secrets."fiction-tracker/hub-token".path;
+		};
 	};
 }

@@ -10,11 +10,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797963368,
-        "narHash": "sha256-khBPQOh1x3aSyeqi1yIYaPumvBhq5/GWZ1CdzIhRoM8=",
+        "lastModified": 1797966574,
+        "narHash": "sha256-DOBLDqtqeBpdl81joQ/89Yxd4Dsa+Bwjvkk/vep5o30=",
         "ref": "refs/heads/main",
-        "rev": "1be112f519669199e582abab00ecc5dc39079048",
-        "revCount": 38,
+        "rev": "0666b2737b05fe10e9bf4730e4b765ff62e59ffc",
+        "revCount": 45,
         "type": "git",
         "url": "file:///home/undead/consume"
       },
@@ -33,11 +33,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1797859176,
-        "narHash": "sha256-BHNzU9ik9Mf9cUuJ5S/OLutwJNWxDmOBEV5MYrMwKFQ=",
+        "lastModified": 1797965836,
+        "narHash": "sha256-s2St4QWffzbqGGGxMvAfR5UewyYq17WJZas4+y+U3m4=",
         "ref": "refs/heads/main",
-        "rev": "be630b61faf85a97d8fb622e5bb93a2144e268a5",
-        "revCount": 2,
+        "rev": "521e413ba7d39878469bedff2120401d45b5bc7a",
+        "revCount": 6,
         "type": "git",
         "url": "file:///home/undead/fiction-tracker"
       },

@@ -26,6 +26,13 @@ in
 			"fiction-tracker/username" = secret "fiction-tracker";
 			"fiction-tracker/password" = secret "fiction-tracker";
 			"fiction-tracker/feed-token" = secret "fiction-tracker";
+			# Shared with consume (services.consume.spokes.fiction-tracker.tokenFile): the hub
+			# pulls fiction-tracker's /api/hub/v1 with it. consume-worker reads it as a systemd
+			# credential (root, at start), so restart it too when the value changes.
+			"fiction-tracker/hub-token" = {
+				owner = "fiction-tracker";
+				restartUnits = [ "fiction-tracker.service" "consume-worker.service" ];
+			};
 			"paper-server/device-token" = secret "paper-server";
 		};
 
@@ -36,6 +43,7 @@ in
 				FICTION_TRACKER_USERNAME=${ph."fiction-tracker/username"}
 				FICTION_TRACKER_PASSWORD=${ph."fiction-tracker/password"}
 				FICTION_TRACKER_FEED_TOKEN=${ph."fiction-tracker/feed-token"}
+				FICTION_TRACKER_HUB_TOKEN=${ph."fiction-tracker/hub-token"}
 			'';
 		};
 
