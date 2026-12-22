@@ -64,6 +64,9 @@ in
 		environment = {
 			FICTION_TRACKER_BASE_URL = "https://${config.my.tailnet}:8444";
 			FICTION_TRACKER_POLL_MINUTES = "45";
+			# Download chapter text ahead for every story, one page a minute (app/prefetch.py):
+			# each story's next 10 unread, its last 5 read, then up to 100 unread.
+			FICTION_TRACKER_PREFETCH_ALL = "true";
 		};
 	};
 
