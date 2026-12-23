@@ -44,6 +44,8 @@
 
 # Enable networking
 	 	networking.networkmanager.enable = true;
+	 	# The radio napping between packets delayed SSH to hope by seconds.
+	 	networking.networkmanager.wifi.powersave = false;
 		hardware.bluetooth = {
   enable = true;
   powerOnBoot = true;
