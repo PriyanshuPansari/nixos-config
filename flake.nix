@@ -16,6 +16,11 @@
       url = "git+file:///home/undead/consume";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # The TEST hub (servers/consume-test.nix) runs the consume branch under test.
+    consume-test = {
+      url = "git+file:///home/undead/consume?ref=refs/heads/replaces";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     fiction-tracker = {
       url = "git+file:///home/undead/fiction-tracker";
       inputs.nixpkgs.follows = "nixpkgs";

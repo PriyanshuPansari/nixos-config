@@ -14,5 +14,6 @@
 		./consume.nix
 		./readeck.nix
 		./media.nix
+		./consume-test.nix
 	];
 }

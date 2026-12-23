@@ -14,6 +14,8 @@
 		# The Kobo is let in by its Wi-Fi hardware address: the router keeps moving its IP
 		# (.10, .14, .12, .19 on 2026-12-23). Old IP-based setup: ~/kobo-firewall-backup-2026-12-24.
 		koboMac = "a4:3c:d7:55:56:34";
+		# Priyanshu's Windows PC (Wi-Fi; at .4 on 2026-12-24): only the test hub (consume-test.nix) lets it in.
+		pcMac = "f4:28:9d:5f:24:a9";
 		lanInterface = "wlp3s0";
 	};
 }
