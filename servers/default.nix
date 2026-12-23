@@ -5,6 +5,7 @@
 		./mains-power.nix
 		./firewall.nix
 		./tailscale.nix
+		./kobo-tailnet.nix
 		./alerts.nix
 		./snapshots.nix
 		./autoupdate.nix
