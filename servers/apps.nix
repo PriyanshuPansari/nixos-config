@@ -8,13 +8,17 @@ let
 	ph = config.sops.placeholder;
 
 	# Services that fetch untrusted URLs must not reach the router or LAN (SSRF, DNS
-	# rebinding). DNS still works: glibc resolves through nscd's socket.
+	# rebinding). glibc resolves through nscd's socket, but after one failure there it asks the
+	# DNS server directly for its next 100 lookups, so MagicDNS must be reachable too:
+	# otherwise a short DNS outage keeps lookups failing for hours.
+	magicDNS = [ "100.100.100.100/32" "fd7a:115c:a1e0::53/128" ];
 	sandboxed = {
 		Slice = "server.slice";
 		IPAddressDeny = [
 			"10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "100.64.0.0/10"
 			"169.254.0.0/16" "fc00::/7" "fe80::/10"
 		];
+		IPAddressAllow = magicDNS;
 	};
 in
 {
@@ -91,6 +95,8 @@ in
 	# Reachable only through tailscale serve on loopback (IPAddressDeny also blocks inbound LAN).
 	systemd.services.fiction-tracker.serviceConfig = sandboxed;
 	systemd.services.paper-server.serviceConfig = sandboxed;
+	# Has the same LAN block, from its own module.
+	systemd.services.consume-worker.serviceConfig.IPAddressAllow = magicDNS;
 	# Fetches nothing; sandboxed for server.slice and the same LAN block.
 	systemd.services.gate-lab.serviceConfig = sandboxed;
 }
