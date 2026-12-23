@@ -8,6 +8,7 @@
 		./snapshots.nix
 		./autoupdate.nix
 		./weekly-digest.nix
+		./dashboard.nix
 		./apps.nix
 		./consume.nix
 		./readeck.nix
