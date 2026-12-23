@@ -67,6 +67,10 @@
 		# not the IP allow-list, is the control (ARCHITECTURE.md 7.5).
 		# Opened below by the Kobo's hardware address instead of an IP (its IP keeps moving).
 		device.allowFrom = [ ];
+		# Searchable handwriting: ink2text, installed by hand in /var/lib/ink-reader (root:consume,
+		# 750; the model learned from private handwriting, so it stays out of every repository).
+		# Swap versions by pointing current at another folder; the hub re-reads every page.
+		inkReader.command = "${pkgs.python3.withPackages (p: [ p.numpy p.onnxruntime ])}/bin/python /var/lib/ink-reader/current/read_ink.py";
 		# Phase 5: link Readeck (pull bookmarks, progress, labels, highlights; save captured
 		# articles) with an API token made in Readeck.
 		spokes.readeck = {
