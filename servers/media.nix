@@ -120,6 +120,12 @@ in
 			install -d -m 2750 -o consume-dl -g media ${media}/youtube ${media}/youtube/cache ${media}/youtube/keep
 			install -d -m 700 -o consume-dl -g consume-dl ${media}/youtube/.incoming
 			install -d -m 755 ${media}/cache
+			# Jellyfin skips a library folder with nothing in it and then never watches it, so
+			# the first film would not show up. Any file will do.
+			for d in movies shows youtube/cache youtube/keep; do
+				echo "Jellyfin only watches this folder while something is in it. Leave this file here." > ${media}/$d/read-me.txt
+				chmod 644 ${media}/$d/read-me.txt
+			done
 			install -d -m 700 -o jellyfin -g jellyfin ${jellyfin.cacheDir}
 		'';
 	};
