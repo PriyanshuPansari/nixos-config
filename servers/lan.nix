@@ -11,6 +11,8 @@
 		subnet = "192.168.1.0/24";
 		router = "192.168.1.1";
 		hope = "192.168.1.8"; # wlp3s0 dc:a2:66:4c:2a:3b, reserved on the router
-		kobo = "192.168.1.10"; # KOReader on the Kobo; reserve on the router
+		# The Kobo (Wi-Fi a4:3c:d7:55:56:34) has held both addresses; reserve one on the router, then drop the other.
+		kobo = "192.168.1.10";
+		koboAlt = "192.168.1.14";
 	};
 }

@@ -6,7 +6,8 @@
 # (services.consume.spokes.readeck).
 let
 	port = 8020;
-	kobo = config.my.lan.kobo or null;
+	kobos = lib.attrValues (lib.filterAttrs (n: _: n == "kobo" || n == "koboAlt") config.my.lan);
+	kobo = if kobos == [ ] then null else kobos;
 	privateRanges = [
 		"10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "100.64.0.0/10"
 		"169.254.0.0/16" "fc00::/7" "fe80::/10"
@@ -46,10 +47,10 @@ in
 		Slice = "server.slice";
 		IPAddressDeny = privateRanges;
 		# Its Go resolver queries MagicDNS directly (no nscd), so let DNS through.
-		IPAddressAllow = [ "localhost" "100.100.100.100/32" "fd7a:115c:a1e0::53/128" ] ++ lib.optional (kobo != null) "${kobo}/32";
+		IPAddressAllow = [ "localhost" "100.100.100.100/32" "fd7a:115c:a1e0::53/128" ] ++ map (a: "${a}/32") kobos;
 	};
 
 	networking.firewall.extraInputRules = lib.mkIf (kobo != null) ''
-		ip saddr ${kobo} tcp dport ${toString port} accept
+		ip saddr { ${lib.concatStringsSep ", " kobos} } tcp dport ${toString port} accept
 	'';
 }
