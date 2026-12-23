@@ -8,6 +8,7 @@ let
 		"8446" = 8877; # paper-server (until it merges into consume)
 		"8447" = 8780; # gate-lab
 		"8443" = 8020; # readeck (consume Phase 5)
+		"8445" = 8096; # jellyfin (media.nix)
 	};
 in
 {

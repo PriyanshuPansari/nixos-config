@@ -13,5 +13,6 @@
 		./apps.nix
 		./consume.nix
 		./readeck.nix
+		./media.nix
 	];
 }
