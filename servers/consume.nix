@@ -65,7 +65,8 @@
 		# Phase 7 (OPDS): KOReader on the Kobo reads http://<my.lan.hope>:8801/opds over plain HTTP
 		# with an `opds` token (Basic auth). Opens the device port to the Kobo only; the token,
 		# not the IP allow-list, is the control (ARCHITECTURE.md 7.5).
-		device.allowFrom = lib.attrValues (lib.filterAttrs (n: _: n == "kobo" || n == "koboAlt") config.my.lan);
+		# Opened below by the Kobo's hardware address instead of an IP (its IP keeps moving).
+		device.allowFrom = [ ];
 		# Phase 5: link Readeck (pull bookmarks, progress, labels, highlights; save captured
 		# articles) with an API token made in Readeck.
 		spokes.readeck = {
@@ -74,4 +75,8 @@
 			tokenFile = config.sops.secrets."consume/spoke-tokens/readeck".path;
 		};
 	};
+
+	networking.firewall.extraInputRules = lib.mkIf (config.my.lan ? koboMac) ''
+		iifname "${config.my.lan.lanInterface}" ip saddr ${config.my.lan.subnet} ether saddr ${config.my.lan.koboMac} tcp dport ${toString config.services.consume.device.port} accept
+	'';
 }
