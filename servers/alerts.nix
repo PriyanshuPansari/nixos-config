@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 # Alerts go to an ntfy.sh topic (random name in sops); subscribe to it in the ntfy app.
 # Messages carry only the unit/device name, never log lines: ntfy.sh topics are public
@@ -20,6 +20,15 @@ let
 	'';
 in
 {
+	# The alert sender, for other modules: `''${config.my.ntfy} "<title>" "<message>"`.
+	options.my.ntfy = lib.mkOption {
+		type = lib.types.path;
+		readOnly = true;
+	};
+
+	config = {
+	my.ntfy = ntfy;
+
 	sops.secrets."ntfy/topic" = { };
 
 	# Add `OnFailure = [ "notify@%n.service" ]` to a unit to get alerted when it fails.
@@ -88,5 +97,68 @@ in
 		gate-lab.unitConfig.OnFailure = [ "notify@%n.service" ];
 		paper-server.unitConfig.OnFailure = [ "notify@%n.service" ];
 		sqlite-snapshot.unitConfig.OnFailure = [ "notify@%n.service" ];
+		readeck.unitConfig.OnFailure = [ "notify@%n.service" ];
+	};
+
+	# Disk filling up: alert once when / passes 90%, again daily while it stays there, and
+	# once when it drops back.
+	systemd.services.disk-space-watch = {
+		description = "Alert when the root disk is nearly full";
+		unitConfig.OnFailure = [ "notify@%n.service" ];
+		serviceConfig = {
+			Type = "oneshot";
+			StateDirectory = "disk-space-watch";
+		};
+		path = [ pkgs.coreutils ];
+		script = ''
+			set -eu
+			state_file=/var/lib/disk-space-watch/state
+			used=$(df --output=pcent / | tail -1 | tr -dc 0-9)
+			avail=$(df -h --output=avail / | tail -1 | tr -d " ")
+			if [ "$used" -ge 90 ]; then state=full; else state=ok; fi
+			old=ok; since=0
+			[ -s "$state_file" ] && read -r old since < "$state_file"
+			now=$(date +%s)
+			if [ "$state" = "$old" ] && { [ "$state" = ok ] || [ $((now - since)) -lt 86400 ]; }; then exit 0; fi
+			case "$state" in
+				full) ${ntfy} "hope: disk $used% full" "Only $avail left on /." ;;
+				ok) ${ntfy} "hope: disk space OK again" "$used% used, $avail free." ;;
+			esac
+			echo "$state $now" > "$state_file"
+		'';
+	};
+	systemd.timers.disk-space-watch = {
+		wantedBy = [ "timers.target" ];
+		timerConfig = {
+			OnBootSec = "15min";
+			OnUnitActiveSec = "1h";
+		};
+	};
+
+	# Daily "still alive" at 09:00: if this does not arrive, hope (or its network) is down.
+	# Counts and dates only, never log lines.
+	systemd.services.hope-heartbeat = {
+		description = "Daily ntfy status message from hope";
+		unitConfig.OnFailure = [ "notify@%n.service" ];
+		serviceConfig.Type = "oneshot";
+		path = [ pkgs.coreutils pkgs.systemd pkgs.findutils ];
+		script = ''
+			set -eu
+			days=$(( $(cut -d. -f1 /proc/uptime) / 86400 ))
+			used=$(df --output=pcent / | tail -1 | tr -dc 0-9)
+			failed=$(systemctl --failed --no-legend --plain | wc -l)
+			last=$(find /var/backup/sqlite -name 'consume-2*.db' -printf '%TF\n' | sort | tail -1)
+			msg="Up $days days. Disk $used% used. Failed services: $failed. Last nightly copy: ''${last:-none}."
+			if [ "$failed" -gt 0 ]; then title="hope: alive, $failed service(s) failed"; else title="hope: all good"; fi
+			${ntfy} "$title" "$msg"
+		'';
+	};
+	systemd.timers.hope-heartbeat = {
+		wantedBy = [ "timers.target" ];
+		timerConfig = {
+			OnCalendar = "09:00";
+			Persistent = true;
+		};
+	};
 	};
 }
