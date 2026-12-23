@@ -13,11 +13,7 @@ let
 	uid = 391;
 	vt = "7";
 	home = "/run/dashboard-kiosk"; # in memory; the browser keeps nothing
-	offFrom = 1; # the screen is off from 01:00...
-	offUntil = 7; # ...until 07:00
 	gpu = "/dev/dri/by-path/pci-0000:00:02.0-card"; # Intel; leaves the second (Radeon) GPU asleep
-
-	backlight = "/sys/class/backlight/intel_backlight";
 
 	services = [
 		"consume-web.service,consume-worker.service=Hub"
@@ -41,7 +37,7 @@ let
 		export HOME=${home} # the login session resets it
 		export PATH=${lib.makeBinPath [ pkgs.coreutils ]}
 		exec ${pkgs.google-chrome}/bin/google-chrome-stable \
-			--ozone-platform=wayland --kiosk --incognito "--app=file://${./dashboard/index.html}#off=${toString offFrom}-${toString offUntil}" --user-data-dir="$HOME/profile" \
+			--ozone-platform=wayland --kiosk --incognito "--app=file://${./dashboard/index.html}" --user-data-dir="$HOME/profile" \
 			--no-first-run --no-default-browser-check --noerrdialogs --password-store=basic \
 			--disable-background-networking --disable-component-update --disable-sync \
 			--disable-breakpad --disable-pinch
@@ -53,22 +49,6 @@ let
 		until [ "$(</sys/class/tty/tty0/active)" = tty${vt} ]; do ${pkgs.coreutils}/bin/sleep 1; done
 		# -s: allow switching terminals from the keyboard.
 		exec ${pkgs.cage}/bin/cage -s -- ${browser}
-	'';
-
-	# Backlight off during the night hours, but only while the dashboard is in front: on any
-	# other terminal the light comes back within a second. (Switching the output off in Cage
-	# instead makes the browser crash.) The page goes black at the same hours.
-	night = pkgs.writeShellScript "dashboard-night" ''
-		light=''${BACKLIGHT:-${backlight}}/bl_power # 0 is on, 4 is off
-		case ''${1:-} in on) echo 0 > "$light"; exit ;; esac
-		while :; do
-			printf -v hour '%(%-H)T' -1
-			want=0
-			if [ "$hour" -ge ${toString offFrom} ] && [ "$hour" -lt ${toString offUntil} ] &&
-				[ "$(</sys/class/tty/tty0/active)" = tty${vt} ]; then want=4; fi
-			[ "$(<"$light")" = "$want" ] || echo "$want" > "$light"
-			${pkgs.coreutils}/bin/sleep 1
-		done
 	'';
 
 	# Bring the dashboard to the front once per boot. Never again after that: a restarting
@@ -131,23 +111,6 @@ in
 			PrivateTmp = true;
 			ProtectSystem = "full";
 			InaccessiblePaths = [ "-/home" "-/root" "-/var/lib" "-/var/backup" ];
-		};
-	};
-
-	systemd.services.dashboard-night = {
-		description = "Turn the dashboard's screen off at night";
-		wantedBy = [ "multi-user.target" ];
-		startLimitIntervalSec = 0;
-		serviceConfig = {
-			ExecStart = night;
-			ExecStopPost = "-${night} on"; # never leave the screen dark
-			Restart = "always";
-			RestartSec = 30;
-			CapabilityBoundingSet = "";
-			ProtectSystem = "strict";
-			ProtectHome = true;
-			PrivateNetwork = true;
-			NoNewPrivileges = true;
 		};
 	};
 

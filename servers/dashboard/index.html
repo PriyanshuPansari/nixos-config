@@ -9,8 +9,6 @@ html,body { height:100%; overflow:hidden; background:var(--page); color:var(--in
 body { display:grid; grid-template:auto 1fr auto / 25.5rem 1fr; gap:1.25rem; padding:1.75rem; }
 section { background:var(--card); border-radius:.9rem; padding:1.4rem 1.6rem; min-width:0; min-height:0; }
 h2 { font-size:1rem; font-weight:normal; color:var(--soft); margin-bottom:.9rem; }
-.night { background:#000; } .night > * { visibility:hidden; }
-.night #meter { visibility:hidden !important; }
 #clock { grid-column:1; padding:0 .2rem; background:none; }
 #time { font-size:8.2rem; line-height:1; letter-spacing:-.04em; font-weight:bold; }
 #date { font-size:1.75rem; color:var(--soft); margin-top:.6rem; }
@@ -55,14 +53,11 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const mark = level => el("span", "dot " + level, { good: "\u2713", warn: "!", bad: "\u2715" }[level]);
 const LOCALE = { timeZone: "Asia/Kolkata" };
-const [offFrom, offUntil] = (location.hash.match(/off=(\d+)-(\d+)/) || [0, 0, 0]).slice(1).map(Number);
 let data = null;
 
 function tick() {
   const now = new Date();
   $("time").textContent = now.toLocaleTimeString("en-GB", { ...LOCALE, hour: "2-digit", minute: "2-digit" });
-  const hour = +now.toLocaleTimeString("en-GB", { ...LOCALE, hour: "2-digit" });
-  document.body.classList.toggle("night", hour >= offFrom && hour < offUntil);
   $("date").textContent = now.toLocaleDateString("en-GB", { ...LOCALE, weekday: "long", day: "numeric", month: "long" });
 }
 
