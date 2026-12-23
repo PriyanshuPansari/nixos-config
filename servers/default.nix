@@ -5,6 +5,7 @@
 		./mains-power.nix
 		./firewall.nix
 		./tailscale.nix
+		./switch-users.nix
 		./alerts.nix
 		./snapshots.nix
 		./autoupdate.nix
