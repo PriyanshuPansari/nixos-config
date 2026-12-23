@@ -35,7 +35,7 @@ in
 			after = [ "tailscaled.service" ];
 			wants = [ "tailscaled.service" ];
 			wantedBy = [ "multi-user.target" ];
-			restartTriggers = [ (builtins.toJSON serve) ];
+			restartTriggers = [ (builtins.toJSON serve) "8448" ];
 			path = [ config.services.tailscale.package pkgs.jq ];
 			serviceConfig = {
 				Type = "oneshot";
@@ -50,6 +50,8 @@ in
 				${lib.concatStrings (lib.mapAttrsToList (https: port: ''
 					tailscale serve --bg --https=${https} http://127.0.0.1:${toString port}
 				'') serve)}
+				# The weekly "what's new" page: static files (weekly-digest.nix).
+				tailscale serve --bg --https=8448 /var/lib/weekly-digest/www
 			'';
 		};
 	};

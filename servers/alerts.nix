@@ -7,7 +7,7 @@ let
 	topicFile = config.sops.secrets."ntfy/topic".path;
 
 	ntfy = pkgs.writeShellScript "ntfy" ''
-		# usage: ntfy <title> <message> [ok]
+		# usage: ntfy <title> <message> [ok] [url to open when tapped]
 		# Problems get a warning sign at high priority; with "ok" as the third argument the
 		# message is good news: a green tick at low priority.
 		# The URL goes through curl's stdin config so the topic never appears in argv, and the
@@ -15,7 +15,7 @@ let
 		if [ "''${3:-}" = ok ]; then tags=white_check_mark; prio=low; else tags=warning; prio=high; fi
 		printf 'url = "https://ntfy.sh/%s"\n' "$(cat ${topicFile})" |
 			exec ${pkgs.curl}/bin/curl -K - -fsS -o /dev/null -m 20 --retry 3 \
-				-H "Title: $1" -H "Tags: $tags" -H "Priority: $prio" -d "$2"
+				-H "Title: $1" -H "Tags: $tags" -H "Priority: $prio" ''${4:+-H "Click: $4"} -d "$2"
 	'';
 
 	smartNotify = pkgs.writeShellScript "smartd-ntfy" ''
@@ -23,7 +23,7 @@ let
 	'';
 in
 {
-	# The alert sender, for other modules: `''${config.my.ntfy} "<title>" "<message>"`.
+	# The alert sender, for other modules: `''${config.my.ntfy} "<title>" "<message>" [ok] [url]`.
 	options.my.ntfy = lib.mkOption {
 		type = lib.types.path;
 		readOnly = true;

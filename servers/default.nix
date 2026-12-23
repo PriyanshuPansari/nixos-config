@@ -7,6 +7,7 @@
 		./alerts.nix
 		./snapshots.nix
 		./autoupdate.nix
+		./weekly-digest.nix
 		./apps.nix
 		./consume.nix
 		./readeck.nix
