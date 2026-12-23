@@ -2,6 +2,7 @@
 	imports = [
 		./lan.nix
 		./hardening.nix
+		./mains-power.nix
 		./firewall.nix
 		./tailscale.nix
 		./alerts.nix

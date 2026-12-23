@@ -27,8 +27,12 @@ in
 			stamp=$(date +%F)
 			${lib.concatStrings (lib.mapAttrsToList (name: path: ''
 				test -s ${path} || { echo "missing ${path}"; exit 1; }
-				${sqlite} ${path} ".backup ${dir}/${name}-$stamp.db"
-				test "$(${sqlite} ${dir}/${name}-$stamp.db 'PRAGMA integrity_check')" = ok
+				rm -f ${dir}/${name}.part ${dir}/${name}.part-journal
+				${sqlite} ${path} ".backup ${dir}/${name}.part"
+				test "$(${sqlite} ${dir}/${name}.part 'PRAGMA integrity_check')" = ok
+				sync ${dir}/${name}.part
+				# Only a finished, checked copy gets the name: a power cut can't leave half of one.
+				mv ${dir}/${name}.part ${dir}/${name}-$stamp.db
 			'') dbs)}
 			find ${dir} -name '*.db' -mtime +14 -delete
 		'';
