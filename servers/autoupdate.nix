@@ -25,7 +25,7 @@ in
 		path = [ pkgs.git pkgs.nix pkgs.nixos-rebuild pkgs.coreutils pkgs.systemd ];
 		script = ''
 			set -u
-			alert() { ${ntfy} "hope: $1" "$2" "${3:-}"; }
+			alert() { ${ntfy} "hope: $1" "$2" "''${3:-}"; }
 
 			if [ -n "$(${as-user "git -C ${repo} status --porcelain"})" ]; then
 				alert "update skipped" "${repo} has uncommitted changes; nothing was updated."
