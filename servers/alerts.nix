@@ -7,12 +7,15 @@ let
 	topicFile = config.sops.secrets."ntfy/topic".path;
 
 	ntfy = pkgs.writeShellScript "ntfy" ''
-		# usage: ntfy <title> <message>
+		# usage: ntfy <title> <message> [ok]
+		# Problems get a warning sign at high priority; with "ok" as the third argument the
+		# message is good news: a green tick at low priority.
 		# The URL goes through curl's stdin config so the topic never appears in argv, and the
 		# response is discarded because it echoes the topic into the journal.
+		if [ "''${3:-}" = ok ]; then tags=white_check_mark; prio=low; else tags=warning; prio=high; fi
 		printf 'url = "https://ntfy.sh/%s"\n' "$(cat ${topicFile})" |
 			exec ${pkgs.curl}/bin/curl -K - -fsS -o /dev/null -m 20 --retry 3 \
-				-H "Title: $1" -H "Tags: warning" -d "$2"
+				-H "Title: $1" -H "Tags: $tags" -H "Priority: $prio" -d "$2"
 	'';
 
 	smartNotify = pkgs.writeShellScript "smartd-ntfy" ''
@@ -76,7 +79,7 @@ in
 			case "$state" in
 				login) ${ntfy} "hope: fiction-tracker login expired" "$auth of $total stories cannot update until the site login is renewed: $url/settings/qq" ;;
 				failing) ${ntfy} "hope: fiction-tracker cannot fetch" "All $total stories are failing to update. Open $url" ;;
-				ok) ${ntfy} "hope: fiction-tracker recovered" "Stories are updating again." ;;
+				ok) ${ntfy} "hope: fiction-tracker recovered" "Stories are updating again." ok ;;
 			esac
 			echo "$state $now" > "$state_file"
 		'';
@@ -122,7 +125,7 @@ in
 			if [ "$state" = "$old" ] && { [ "$state" = ok ] || [ $((now - since)) -lt 86400 ]; }; then exit 0; fi
 			case "$state" in
 				full) ${ntfy} "hope: disk $used% full" "Only $avail left on /." ;;
-				ok) ${ntfy} "hope: disk space OK again" "$used% used, $avail free." ;;
+				ok) ${ntfy} "hope: disk space OK again" "$used% used, $avail free." ok ;;
 			esac
 			echo "$state $now" > "$state_file"
 		'';
@@ -149,8 +152,11 @@ in
 			failed=$(systemctl --failed --no-legend --plain | wc -l)
 			last=$(find /var/backup/sqlite -name 'consume-2*.db' -printf '%TF\n' | sort | tail -1)
 			msg="Up $days days. Disk $used% used. Failed services: $failed. Last nightly copy: ''${last:-none}."
-			if [ "$failed" -gt 0 ]; then title="hope: alive, $failed service(s) failed"; else title="hope: all good"; fi
-			${ntfy} "$title" "$msg"
+			if [ "$failed" -gt 0 ]; then
+				${ntfy} "hope: alive, $failed service(s) failed" "$msg"
+			else
+				${ntfy} "hope: all good" "$msg" ok
+			fi
 		'';
 	};
 	systemd.timers.hope-heartbeat = {

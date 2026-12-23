@@ -25,7 +25,7 @@ in
 		path = [ pkgs.git pkgs.nix pkgs.nixos-rebuild pkgs.coreutils pkgs.systemd ];
 		script = ''
 			set -u
-			alert() { ${ntfy} "hope: $1" "$2"; }
+			alert() { ${ntfy} "hope: $1" "$2" "${3:-}"; }
 
 			if [ -n "$(${as-user "git -C ${repo} status --porcelain"})" ]; then
 				alert "update skipped" "${repo} has uncommitted changes; nothing was updated."
@@ -44,7 +44,7 @@ in
 			new=$(readlink -f /tmp/hope-update-result)
 			if [ "$new" = "$before" ]; then
 				${as-user "git -C ${repo} checkout -- flake.lock"}
-				alert "update: nothing new" "Already up to date."
+				alert "update: nothing new" "Already up to date." ok
 				exit 0
 			fi
 			new_rev=$(${as-user "cd ${repo} && nix flake metadata --json | ${pkgs.jq}/bin/jq -r .locks.nodes.nixpkgs.locked.rev"} | cut -c1-7)
@@ -57,7 +57,7 @@ in
 
 			if [ "$ok" = 1 ]; then
 				${as-user "cd ${repo} && git commit -qm 'auto-update: nixpkgs ${"$"}{0}..${"$"}{1}' -- flake.lock" } "$old_rev" "$new_rev" || true
-				alert "updated" "nixpkgs $old_rev -> $new_rev; all services running."
+				alert "updated" "nixpkgs $old_rev -> $new_rev; all services running." ok
 			else
 				nix-env -p /nix/var/nix/profiles/system --set "$before"
 				"$before/bin/switch-to-configuration" switch
