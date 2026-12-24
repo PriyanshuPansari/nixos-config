@@ -92,6 +92,51 @@ in
 		};
 	};
 
+	# The same for the consume hub: a feed or a spoke (Readeck, fiction-tracker, Jellyfin) whose
+	# login expired is parked as auth_required while the hub keeps running. Ask the hub (as the
+	# consume user, through consume-admin) and alert when that changes, with a reminder every
+	# 3 days while something still needs signing in. Plain `error` health is not alerted on:
+	# feeds fail now and then and back off on their own, so it would only be noise. Counts
+	# only (`consume health --json` has no titles or URLs).
+	systemd.services.consume-feeds-watch = {
+		description = "Alert when consume feeds need signing in again";
+		after = [ "consume-worker.service" ];
+		unitConfig.OnFailure = [ "notify@%n.service" ];
+		serviceConfig = {
+			Type = "oneshot";
+			StateDirectory = "consume-feeds-watch";
+		};
+		path = [ pkgs.jq pkgs.coreutils ];
+		script = ''
+			set -eu
+			state_file=''${STATE_DIRECTORY:-/var/lib/consume-feeds-watch}/state
+			url=${config.services.consume.baseUrl}/subscriptions
+			# The hub being down or not set up yet is the unit-failure alerts' job, not this one's.
+			json=$(${config.services.consume.healthCommand}) || exit 0
+			auth=$(jq -er .auth_required <<<"$json") || exit 0
+			if [ "$auth" -gt 0 ]; then state=login; else state=ok; fi
+
+			old=ok; since=0
+			[ -s "$state_file" ] && read -r old since < "$state_file"
+			now=$(date +%s)
+			if [ "$state" = "$old" ] && { [ "$state" = ok ] || [ $((now - since)) -lt 259200 ]; }; then exit 0; fi
+			case "$state" in
+				login)
+					if [ "$auth" -eq 1 ]; then what="1 feed needs"; else what="$auth feeds need"; fi
+					${ntfy} "hope: $what signing in again" "The hub's Subscriptions page shows which; renew the login, then press Retry or Sync now." "" "$url" ;;
+				ok) ${ntfy} "hope: feeds signed in again" "No feed or spoke needs signing in any more." ok ;;
+			esac
+			echo "$state $now" > "$state_file"
+		'';
+	};
+	systemd.timers.consume-feeds-watch = {
+		wantedBy = [ "timers.target" ];
+		timerConfig = {
+			OnBootSec = "10min";
+			OnUnitActiveSec = "30min";
+		};
+	};
+
 	systemd.services = {
 		consume-migrate.unitConfig.OnFailure = [ "notify@%n.service" ];
 		consume-web.unitConfig.OnFailure = [ "notify@%n.service" ];

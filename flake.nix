@@ -13,7 +13,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     consume = {
-      url = "git+file:///home/undead/consume";
+      # TEMPORARY: the opml branch (OPML import, `consume health`, services.consume.healthCommand)
+      # until it is merged; then back to plain git+file:///home/undead/consume.
+      url = "git+file:///home/undead/consume?ref=refs/heads/opml";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # The TEST hub (servers/consume-test.nix) runs the consume branch under test.

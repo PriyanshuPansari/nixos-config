@@ -10,15 +10,16 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1798064281,
-        "narHash": "sha256-O9/vLCosX7gutA40htUKxNE7tosC+N3QQDhSpxEMYHU=",
-        "ref": "refs/heads/main",
-        "rev": "298a08a4f9d617c9f5476e0a58d61a886984467b",
-        "revCount": 73,
+        "lastModified": 1798111626,
+        "narHash": "sha256-urEgbJ29GbFivFFefr/OolGW6CD9J0eS1FH286/3s60=",
+        "ref": "refs/heads/opml",
+        "rev": "6d226835e9c2b9ab04c16e487821ce9cfb1bf050",
+        "revCount": 75,
         "type": "git",
         "url": "file:///home/undead/consume"
       },
       "original": {
+        "ref": "refs/heads/opml",
         "type": "git",
         "url": "file:///home/undead/consume"
       }
